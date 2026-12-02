@@ -144,6 +144,22 @@ public class Radix64Test {
     }
 
     @Test
+    public void testDecodeRejectsNonRadix64CharactersBetweenUppercaseAndLowercase() {
+        // The characters '[', '\', ']', '^', '_' and '`' (ASCII 91-96) sit between 'Z' and 'a'
+        // and are NOT part of the radix64 alphabet. They must be rejected just like any other
+        // invalid character (e.g. '*' or ':'), not silently decoded.
+        for (char invalid : new char[]{'[', '\\', ']', '^', '_', '`'}) {
+            byte[] input = ("AAA" + invalid).getBytes(StandardCharsets.UTF_8);
+            try {
+                encoder.decode(input);
+                throw new AssertionError("expected IllegalArgumentException for invalid character '" + invalid + "'");
+            } catch (IllegalArgumentException e) {
+                // expected
+            }
+        }
+    }
+
+    @Test
     public void testEmptyDecode() {
         assertArrayEquals(new byte[0], encoder.decode(new byte[0]));
     }
