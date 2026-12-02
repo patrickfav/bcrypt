@@ -102,6 +102,11 @@ public interface Radix64Encoder {
                 int bits;
                 if (c == '.' || c == '/' || (c >= 'A' && c <= 'z') || (c >= '0' && c <= '9')) {
                     bits = DECODE_TABLE[c];
+                    if (bits < 0) {
+                        // characters '[', '\', ']', '^', '_' and '`' (ASCII 91-96) fall within the
+                        // 'A'..'z' range above but are not part of the radix64 alphabet
+                        throw new IllegalArgumentException("invalid character to decode: " + c);
+                    }
                 } else if (c == '\n' || c == '\r' || c == ' ' || c == '\t') {
                     continue;
                 } else {
